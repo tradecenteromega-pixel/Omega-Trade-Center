@@ -1,10 +1,8 @@
-// STEP: replace the values inside the quotation marks with the ones Firebase showed you
-// (Firebase > Project settings > Your apps > firebaseConfig). Keep the quotation marks and commas.
 export const FB = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCxlvc-tZTsevG522A1v2FmuhSdglJ4RyY",
+  authDomain: "omega-trade-center-a9904.firebaseapp.com",
+  projectId: "omega-trade-center-a9904",
+  storageBucket: "omega-trade-center-a9904.firebasestorage.app",
+  messagingSenderId: "561741218247",
+  appId: "1:561741218247:web:f4c70b5f4444357bfa99e2"
 };
