@@ -52,6 +52,7 @@ input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--ln)
 .th button i{display:block;height:8px;margin-bottom:8px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--ln);margin-bottom:8px;flex-wrap:wrap}.row button{background:none;border:1px solid var(--ln);padding:4px 12px;cursor:pointer}.row button:hover{border-color:var(--acc)}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.bar a{display:none}.f2{grid-template-columns:1fr}}
+.sr{max-width:520px;margin:0 auto 26px}.sr input{text-align:center;letter-spacing:.1em}.pi,.pb h3{cursor:pointer}
 </style></head><body>
 <div class="bar"><div><a href="#" class="logo">Omega</a><a href="#shop">Collection</a><a href="#previous">Previous</a><a href="#contact">Contact</a><button class="cartb" id="cb">Order (0)</button></div></div>
 <div id="store">
@@ -59,7 +60,7 @@ input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--ln)
 <header class="hero" id="hero"><div><div class="eb">Shop Smart · Live Better</div><h1>OMEGA</h1><div class="serif" style="font-size:clamp(20px,4vw,34px);letter-spacing:.6em;color:var(--acc);margin-top:6px;animation:up 1.2s .2s both">TRADE CENTER</div><p>Home appliances, kitchen electronics, party box entertainment and professional salon ware — delivered to your doorstep.</p><a class="btn" href="#shop">Explore Collection</a></div></header>
 <div class="mq"><span>HOME APPLIANCES &nbsp;·&nbsp; KITCHEN ELECTRONICS &nbsp;·&nbsp; PARTY BOX &nbsp;·&nbsp; SALON WARE &nbsp;·&nbsp; HOME DELIVERY &nbsp;·&nbsp; HOME APPLIANCES &nbsp;·&nbsp; KITCHEN ELECTRONICS &nbsp;·&nbsp; PARTY BOX &nbsp;·&nbsp; SALON WARE &nbsp;·&nbsp; HOME DELIVERY &nbsp;·&nbsp;</span></div>
 <section><div class="hd rv"><small>Departments</small><h2>Our Collections</h2></div><div class="cats rv" id="cats"></div></section>
-<section id="shop"><div class="hd rv"><small>Available now</small><h2>The Collection</h2></div><div class="tabs" id="tabs"></div><div class="grid" id="gr"></div></section>
+<section id="shop"><div class="hd rv"><small>Available now</small><h2>The Collection</h2></div><div class="sr"><input id="sq" type="search" placeholder="Search products…"></div><div class="tabs" id="tabs"></div><div class="grid" id="gr"></div></section>
 <section id="previous"><div class="hd rv"><small>Heritage</small><h2>Previous Products</h2></div><div class="grid" id="pg"></div></section>
 <section id="contact" style="text-align:center"><div class="hd rv"><small>Order from home</small><h2>Delivered to Your Door</h2></div><p class="rv" style="color:var(--mut);max-width:520px;margin:0 auto 26px">Add items to your order, enter your address, and our team will confirm and deliver to your home.</p><button class="btn o" onclick="openCart()">Place an Order</button><div id="ct" style="margin-top:26px;display:flex;gap:10px 30px;justify-content:center;flex-wrap:wrap;color:var(--acc)"></div></section>
 <footer><span class="logo">Omega Trade Center</span>© 2026 Omega Trade Center · All rights reserved · <a href="#admin" style="opacity:.5">Admin</a></footer>
@@ -76,7 +77,7 @@ if(ON){const a=initializeApp(FB);fdb=getFirestore(a);auth=getAuth(a)}
 const CATS={home:["Home Appliances","🏠","Comfort and convenience for every room"],kitchen:["Kitchen Appliances","🍳","Electronics that elevate your cooking"],party:["Party Box","🔊","Sound, lights and celebration gear"],salon:["Salon Wares","💈","Professional tools for beauty and grooming"]};
 const THEMES={luxury:["Classic Luxury","#c9a24b"],avurudu:["New Year (Avurudu)","#ff9f1c"],xmas:["Christmas","#e63946"],bf:["Black Friday","#ffd400"],eid:["Eid / Ramadan","#3ddc97"],sale:["Flash Sale","#ff4d6d"]};
 const DEF=[["Smart Washing Machine","home",129900,"🧺"],["Inverter Air Conditioner","home",189900,"❄️"],["Digital Air Fryer","kitchen",24900,"🍟"],["Premium Rice Cooker","kitchen",14900,"🍚"],["Party Box Speaker 200W","party",39900,"🔊"],["LED Disco Light Set","party",8900,"🪩"],["Professional Hair Dryer","salon",12900,"💇"],["Salon Styling Chair","salon",54900,"💺"]].map((p,i)=>({id:"d"+i,name:p[0],cat:p[1],price:p[2],emoji:p[3],desc:"Sample product — replace from the Admin page.",status:"current"}));
-let P=null,S={theme:"luxury",banner:"",wa:"+94 71 4764863",phone:"+94 714764863",email:"tradecenteromega@gmail.com",addr:"",hero:"",cAcc:"",cBg:"",cFg:""},O=[],cart={},filt="all",db=null,usr=null,canAdmin=false,assets=null;
+let P=null,S={theme:"luxury",banner:"",wa:"+94 71 4764863",phone:"+94 714764863",email:"tradecenteromega@gmail.com",addr:"",hero:"",cAcc:"",cBg:"",cFg:""},O=[],cart={},filt="all",q="",db=null,usr=null,canAdmin=false,assets=null;
 const $=id=>document.getElementById(id);
 function h(t,a,...k){const e=document.createElement(t);for(const x in a||{})x.startsWith("on")?e[x]=a[x]:x=="class"?e.className=a[x]:e.setAttribute(x,a[x]);k.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c)));return e}
 const fmt=n=>"Rs. "+Number(n||0).toLocaleString();
@@ -90,15 +91,15 @@ const p=$("promo");p.style.display=S.banner?"block":"none";p.textContent=S.banne
 const wa=(S.wa||"").replace(/\D/g,""),C=[];if(S.phone)C.push(h("a",{href:"tel:"+S.phone.replace(/[^\d+]/g,"")},"Phone: "+S.phone));if(wa)C.push(h("a",{href:"https://wa.me/"+wa,target:"_blank",rel:"noopener"},"WhatsApp: "+S.wa));if(S.email)C.push(h("a",{href:"mailto:"+S.email},"Email: "+S.email));if(S.addr)C.push(h("span",{},S.addr));
 $("ct").replaceChildren(...C)}
 function card(p,arch){const img=p.img&&/^(https:\/\/|data:image\/|images\/)/.test(p.img)?h("img",{src:p.img,alt:p.name,loading:"lazy"}):p.emoji||CATS[p.cat]?.[1]||"✨";
-return h("div",{class:"pc rv"+(arch?" arch":"")},arch?h("span",{class:"tag"},"Previous"):"",h("div",{class:"pi"},img),h("div",{class:"pb"},h("small",{},CATS[p.cat]?.[0]||""),h("h3",{},p.name),h("p",{},p.desc||""),h("div",{class:"pr"},h("b",{},fmt(p.price)),h("button",{onclick:()=>add(p)},arch?"Enquire":"Add"))))}
+return h("div",{class:"pc rv"+(arch?" arch":"")},arch?h("span",{class:"tag"},"Previous"):"",h("div",{class:"pi",onclick:()=>view(p)},img),h("div",{class:"pb"},h("small",{},CATS[p.cat]?.[0]||""),h("h3",{onclick:()=>view(p)},p.name),h("p",{},p.desc||""),h("div",{class:"pr"},h("b",{},fmt(p.price)),h("button",{onclick:()=>add(p)},arch?"Enquire":"Add"))))}
 function shop(){const L=list();$("cats").replaceChildren(...Object.entries(CATS).map(([k,v])=>h("div",{class:"cat",onclick:()=>{filt=k;shop();location.hash="shop"}},h("i",{},v[1]),h("h3",{},v[0]),h("p",{},v[2]))));
 $("tabs").replaceChildren(...[["all","All"],...Object.entries(CATS).map(([k,v])=>[k,v[0]])].map(([k,n])=>h("button",{class:filt==k?"on":"",onclick:()=>{filt=k;shop()}},n)));
-const cur=L.filter(p=>p.status!="previous"&&(filt=="all"||p.cat==filt)),old=L.filter(p=>p.status=="previous");
-$("gr").replaceChildren(...cur.map(p=>card(p)));$("pg").replaceChildren(...(old.length?old.map(p=>card(p,1)):[h("p",{style:"grid-column:1/-1;text-align:center;color:var(--mut)"},"Our previous collection will appear here soon.")]));reveal();cnt()}
+const mt=p=>!q||(p.name+" "+(p.desc||"")+" "+(CATS[p.cat]?.[0]||"")).toLowerCase().includes(q);const cur=L.filter(p=>p.status!="previous"&&(filt=="all"||p.cat==filt||q)&&mt(p)),old=L.filter(p=>p.status=="previous"&&mt(p));
+$("gr").replaceChildren(...(cur.length?cur.map(p=>card(p)):[h("p",{style:"grid-column:1/-1;text-align:center;color:var(--mut)"},q?"No products match your search.":"Products coming soon.")]));$("pg").replaceChildren(...(old.length?old.map(p=>card(p,1)):[h("p",{style:"grid-column:1/-1;text-align:center;color:var(--mut)"},"Our previous collection will appear here soon.")]));reveal();cnt()}
 function reveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll(".rv:not(.in)").forEach(e=>io.observe(e))}
 function cnt(){$("cb").textContent="Order ("+Object.values(cart).reduce((a,c)=>a+c.q,0)+")"}
 function add(p){cart[p.id]=cart[p.id]||{p,q:0};cart[p.id].q++;cnt();openCart()}
-function openCart(){const ids=Object.keys(cart),m=$("md");let tot=0;
+function openCart(){const ids=Object.keys(cart),m=$("md");let tot=0;m.style.maxWidth="";
 const items=ids.map(i=>{const c=cart[i];tot+=c.p.price*c.q;return h("div",{class:"ci"},h("span",{},c.p.name+" × "+c.q),h("span",{},fmt(c.p.price*c.q)),h("button",{style:"background:none;border:0;color:var(--acc);cursor:pointer",onclick:()=>{delete cart[i];cnt();openCart()}},"✕"))});
 const f={n:h("input",{placeholder:"Full name"}),t:h("input",{placeholder:"Phone number",type:"tel"}),a:h("textarea",{rows:3,placeholder:"Delivery address"})};
 const msg=h("p",{style:"margin-top:12px;color:var(--acc)"});
@@ -109,7 +110,10 @@ let saved=false;try{if(ON){await addDoc(collection(fdb,"orders"),o);saved=true}}
 const txt="New order from "+o.name+" ("+o.phone+")\n"+o.items.map(x=>x.n+" × "+x.q).join("\n")+"\nTotal: "+fmt(tot)+"\nAddress: "+o.addr;
 cart={};cnt();const wa=(S.wa||"").replace(/\D/g,"");
 m.replaceChildren(h("h2",{},saved?"Thank you!":"Almost done"),h("p",{},saved?"Your order has been received. We will call you to confirm delivery.":"Please send your order to us on WhatsApp to confirm it."),...(wa?[h("a",{class:"btn",style:"margin-top:16px;animation:none",href:"https://wa.me/"+wa+"?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener"},"Send on WhatsApp")]:[h("p",{style:"margin-top:10px"},"Please call us to confirm: "+(S.phone||""))]),h("button",{class:"btn o",style:"margin:16px 0 0 10px;animation:none",onclick:()=>$("ov").classList.remove("on")},"Close"))}},"Place Order"),h("button",{class:"btn o",style:"animation:none",onclick:()=>$("ov").classList.remove("on")},"Close")),msg);$("ov").classList.add("on")}
-$("cb").onclick=openCart;
+function view(p){const m=$("md"),ok=p.img&&/^(https:\/\/|data:image\/|images\/)/.test(p.img),img=ok?h("img",{src:p.img,alt:p.name,style:"width:100%;max-height:340px;object-fit:cover"}):h("div",{style:"font-size:110px;text-align:center;padding:30px"},p.emoji||CATS[p.cat]?.[1]||"✨");
+m.style.maxWidth="560px";m.replaceChildren(h("div",{class:"pi",style:"aspect-ratio:auto;margin-bottom:14px"},img),h("small",{style:"color:var(--acc);letter-spacing:.25em;font-size:11px;text-transform:uppercase"},CATS[p.cat]?.[0]||""),h("h2",{style:"margin:6px 0"},p.name),h("p",{style:"font-size:24px;color:var(--acc);margin-bottom:10px"},fmt(p.price)),h("p",{style:"color:var(--mut)"},p.desc||""),...(p.status=="previous"?[h("p",{style:"margin-top:10px;color:var(--acc)"},"Previous product — contact us to enquire.")]:[]),h("div",{style:"display:flex;gap:10px;margin-top:20px"},h("button",{class:"btn",style:"animation:none",onclick:()=>add(p)},p.status=="previous"?"Enquire":"Add to order"),h("button",{class:"btn o",style:"animation:none",onclick:()=>$("ov").classList.remove("on")},"Close")));$("ov").classList.add("on")}
+$("cb").onclick=openCart;$("sq").oninput=e=>{q=e.target.value.trim().toLowerCase();shop()};
+$("ov").onclick=e=>{if(e.target===$("ov"))$("ov").classList.remove("on")};addEventListener("keydown",e=>{if(e.key=="Escape")$("ov").classList.remove("on")});
 /* ---------- ADMIN ---------- */
 const KEY="omega_draft";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
